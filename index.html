@@ -5,8 +5,23 @@
 input[type=text]{text-align:right}.line{display:grid;grid-template-columns:185px 100px minmax(0,1fr) 56px minmax(0,1fr);gap:14px}.line input[readonly]{width:100%;max-width:100%;min-width:0}.market-line{grid-template-columns:185px 155px minmax(0,1fr)}.market-line .ratio-group{justify-content:flex-start}.arrow{text-align:center;font-size:26px;color:#555}.line .product-input{width:100%}@media(max-width:700px){.line{grid-template-columns:minmax(0,1fr) 100px;gap:10px}.line .first-result{grid-column:1/-1}.line .arrow{grid-column:1;text-align:right}.line .second-result{grid-column:2}.market-line{grid-template-columns:minmax(0,1fr) auto}.market-line .market-result{grid-column:1/-1}.market-line .ratio-group{justify-content:flex-end}.line input[readonly]{max-width:100%}}
 </style></head><body><main><h1>MVP 작 계산기</h1><div class="settings"><fieldset><legend>현재 등급</legend><label><input type="radio" name="grade" value="bronze">브론즈</label><label><input type="radio" name="grade" value="other" checked>그 외</label></fieldset><label for="amount">금액 <span class="input-wrap has-prefix amount-input"><span class="prefix" aria-hidden="true">\</span><input id="amount" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="금액 (원)"></span></label></div><div class="line market-line"><label for="ratio">메소마켓 비율</label><span class="ratio-group"><span>1억 당</span><span class="input-wrap"><input id="ratio" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="메소마켓 비율 (1억 당)"></span></span><input class="market-result" id="market-result" type="text" readonly aria-label="메소마켓 환산 결과"></div><div id="products"></div></main><script>
 const products = [
- {name:'플래티넘 카르마의 가위', cash:5900, unitValue:null},
- {name:'로얄 스타일', cash:null, unitValue:null}
+ {name: '플래티넘 카르마의 가위', cash: 5900 },
+ {name: '로얄 스타일 1개', cash: 2200 },
+ {name: '로얄 스타일 10개(묶음)', cash: 22000 },
+ {name: '위습의 원더베리 1개', cash: 5400 },
+ {name: '위습의 원더베리 11개(묶음)', cash: 54000 },
+ {name: '루나 크리스탈', cash: 3900 },
+ {name: '프리미엄 헤어쿠폰', cash: 5500 },
+ {name: '프리미엄 성형쿠폰', cash: 3500 },
+ {name: '추가옵션 전승 스크롤', cash: 49000 },
+ {name: '잠재옵션 전승 스크롤', cash: 99000 },
+ {name: '컬러링 프리즘', cash: 5900 },
+ {name: '컬러링 프리즘 프로', cash: 25000 },
+ {name: '무기 이펙트 프리즘', cash: 15000 },
+ {name: '커스텀 믹스 염색 쿠폰', cash: 48000 },
+ {name: '밸런스 믹스 염색 쿠폰', cash: 24000 },
+ {name: '커스텀 믹스 컬러렌즈', cash: 24000 },
+ {name: '밸런스 믹스 컬러렌즈', cash: 12000 }
 ];
 const amount=document.getElementById('amount');
 const ratio=document.getElementById('ratio');
