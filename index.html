@@ -27,7 +27,7 @@ for (const [index, product] of products.entries()) {
  row.append(label,wrap,first,arrow,second); document.getElementById('products').append(row);
  rows.push({product,quantity,first,second});
 }
-const format=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:8});
+const format=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:2});
 function calculate(){
  marketResult.value=amount.value!=='' && ratio.value!=='' && Number(ratio.value)>0 ? format(Number(amount.value)/Number(ratio.value))+' 억':'';
  for(const {product,quantity,first,second} of rows){
