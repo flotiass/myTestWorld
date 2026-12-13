@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MVP 작 계산기</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#20242c;font-family:system-ui,sans-serif}main{max-width:1060px;margin:32px auto;padding:32px;background:white;border:1px solid #dce0e6;border-radius:12px}h1{font-size:24px;margin:0 0 28px}.settings{display:flex;align-items:center;gap:32px;flex-wrap:wrap;margin-bottom:20px}fieldset{border:0;padding:0;margin:0;display:flex;align-items:center;gap:14px}legend{float:left;margin-right:14px;font-weight:600}label{display:inline-flex;align-items:center;gap:8px}input[type=radio]{accent-color:#2563eb}input[type=text]{border:1px solid #bfc6d1;border-radius:6px;padding:10px 12px;font:inherit;width:150px;min-width:0}input[readonly]{background:#f4f5f7;width:46%;text-align:right}.line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid #dce0e6;border-radius:8px;margin:12px 0;min-height:68px}.line label{font-weight:500}@media(max-width:600px){main{margin:12px;padding:18px}.settings{gap:16px}.line{padding:12px}input[type=text]{max-width:46%}.settings input[type=text]{max-width:150px}fieldset{flex-wrap:wrap}}
+</style></head><body><main><h1>MVP 작 계산기</h1><div class="settings"><fieldset><legend>현재 등급</legend><label><input type="radio" name="grade" value="bronze">브론즈</label><label><input type="radio" name="grade" value="other" checked>그 외</label></fieldset><label for="amount">금액 <input id="amount" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="금액 입력"></label></div><div class="line"><label for="ratio">메소마켓 비율</label><input id="ratio" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="비율 입력"></div><div id="products"></div></main><script>
+const products = [
+ {name:'플래티넘 카르마의 가위'},
+ {name:'로얄 스타일'}
+];
+for (const [index, product] of products.entries()) {
+ const row = document.createElement('div'); row.className='line';
+ const label = document.createElement('label'); label.htmlFor='result-'+index; label.textContent=product.name;
+ const output = document.createElement('input'); output.type='text'; output.id=label.htmlFor; output.readOnly=true; output.placeholder='—';
+ row.append(label,output); document.getElementById('products').append(row);
+}
+for(const id of ['amount','ratio']) {
+ const input=document.getElementById(id);
+ input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'');});
+}
+</script></body></html>
