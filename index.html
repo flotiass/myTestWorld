@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MVP 작 계산기</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#20242c;font-family:system-ui,sans-serif}main{max-width:1060px;margin:32px auto;padding:32px;background:white;border:1px solid #dce0e6;border-radius:12px}h1{font-size:24px;margin:0 0 28px}.settings{display:flex;align-items:center;gap:32px;flex-wrap:wrap;margin-bottom:20px}fieldset{border:0;padding:0;margin:0;display:flex;align-items:center;gap:14px}legend{float:left;margin-right:14px;font-weight:600}label{display:inline-flex;align-items:center;gap:8px}input[type=radio]{accent-color:#2563eb}input[type=text]{border:1px solid #bfc6d1;border-radius:6px;padding:10px 12px;font:inherit;width:150px;min-width:0}input[readonly]{background:#f4f5f7;width:46%;text-align:right}.line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid #dce0e6;border-radius:8px;margin:12px 0;min-height:68px}.line label{font-weight:500}@media(max-width:600px){main{margin:12px;padding:18px}.settings{gap:16px}.line{padding:12px}input[type=text]{max-width:46%}.settings input[type=text]{max-width:150px}fieldset{flex-wrap:wrap}}
-</style></head><body><main><h1>MVP 작 계산기</h1><div class="settings"><fieldset><legend>현재 등급</legend><label><input type="radio" name="grade" value="bronze">브론즈</label><label><input type="radio" name="grade" value="other" checked>그 외</label></fieldset><label for="amount">금액 <input id="amount" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="금액 입력"></label></div><div class="line"><label for="ratio">메소마켓 비율</label><input id="ratio" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="비율 입력"></div><div id="products"></div></main><script>
+.input-wrap{position:relative;display:inline-flex;align-items:center;width:150px;max-width:100%}.input-wrap input[type=text]{width:100%;max-width:100%}.prefix,.suffix{position:absolute;pointer-events:none;color:#555}.prefix{left:12px}.suffix{right:12px}.input-wrap.has-prefix input{padding-left:30px}.input-wrap.has-suffix input{padding-right:32px;text-align:right}.ratio-group{display:flex;align-items:center;gap:8px;white-space:nowrap}.ratio-group .input-wrap{width:100px}.product-input{width:100px}.amount-input{width:160px}@media(max-width:600px){.line .input-wrap input[type=text]{max-width:100%}.line label{min-width:0}.ratio-group{flex-shrink:0}}
+</style></head><body><main><h1>MVP 작 계산기</h1><div class="settings"><fieldset><legend>현재 등급</legend><label><input type="radio" name="grade" value="bronze">브론즈</label><label><input type="radio" name="grade" value="other" checked>그 외</label></fieldset><label for="amount">금액 <span class="input-wrap has-prefix amount-input"><span class="prefix" aria-hidden="true">\</span><input id="amount" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="금액 (원)"></span></label></div><div class="line"><label for="ratio">메소마켓 비율</label><span class="ratio-group"><span>1억 당</span><span class="input-wrap"><input id="ratio" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="메소마켓 비율 (1억 당)"></span></span></div><div id="products"></div></main><script>
 const products = [
  {name:'플래티넘 카르마의 가위'},
  {name:'로얄 스타일'}
@@ -9,11 +10,12 @@ const products = [
 for (const [index, product] of products.entries()) {
  const row = document.createElement('div'); row.className='line';
  const label = document.createElement('label'); label.htmlFor='result-'+index; label.textContent=product.name;
- const output = document.createElement('input'); output.type='text'; output.id=label.htmlFor; output.readOnly=true; output.placeholder='—';
- row.append(label,output); document.getElementById('products').append(row);
+ const output = document.createElement('input'); output.type='text'; output.id=label.htmlFor; output.maxLength=3; output.inputMode='numeric'; output.pattern='[0-9]*'; output.setAttribute('aria-label',product.name+' 수량 (개)');
+ const wrap=document.createElement('span'); wrap.className='input-wrap has-suffix product-input';
+ const suffix=document.createElement('span'); suffix.className='suffix'; suffix.textContent='개'; suffix.setAttribute('aria-hidden','true'); wrap.append(output,suffix);
+ row.append(label,wrap); document.getElementById('products').append(row);
 }
-for(const id of ['amount','ratio']) {
- const input=document.getElementById(id);
- input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'');});
+for(const input of document.querySelectorAll('input[type=text]')) {
+ input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'').slice(0,input.maxLength);});
 }
 </script></body></html>
