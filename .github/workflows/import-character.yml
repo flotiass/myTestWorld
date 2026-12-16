@@ -61,8 +61,10 @@ jobs:
           r=task('rigging',rig)
           # Image-to-3D uses the v1 endpoint.
           s=task('image-to-3d',source)
-          glb=(r.get('result') or {}).get('rigged_character_glb_url') or (r.get('model_urls') or {}).get('glb')
-          png=s.get('image_url') or s.get('source_image_url')
+          glb=(r.get('result') or {}).get('rigged_character_glb_url') or r.get('rigged_character_glb_url') or r.get('preview_glb_url') or (r.get('model_urls') or {}).get('glb')
+          png=s.get('source_image_url') or s.get('image_url')
+          if not glb: raise SystemExit('Missing GLB URL; rig fields: '+', '.join(sorted(r.keys())))
+          if not png: raise SystemExit('Missing source image URL; source fields: '+', '.join(sorted(s.keys())))
           def fetch(url, limit):
               if not isinstance(url,str) or not url.startswith('https://'):
                   raise SystemExit('Asset URL unavailable')
