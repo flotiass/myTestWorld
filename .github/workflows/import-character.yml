@@ -1,0 +1,97 @@
+name: Import approved Meshy character
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Character slug (e.g. elven-knight)
+        required: true
+        type: string
+      star:
+        description: Star level
+        required: true
+        type: choice
+        options: ['1', '2', '3']
+      rig_task:
+        description: Approved Meshy rigging task ID
+        required: true
+        type: string
+      source_task:
+        description: Original Meshy image-to-3D task ID
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: character-asset-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and validate approved assets
+        env:
+          MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
+          JOB: ${{ inputs.job }}
+          STAR: ${{ inputs.star }}
+          RIG_TASK: ${{ inputs.rig_task }}
+          SOURCE_TASK: ${{ inputs.source_task }}
+        run: |
+          python3 - <<'PY'
+          import os, re, json, urllib.request, pathlib, struct
+          job, star, rig, source = (os.environ[k] for k in ('JOB','STAR','RIG_TASK','SOURCE_TASK'))
+          if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', job) or star not in ('1','2','3'):
+              raise SystemExit('Invalid asset path')
+          for task in (rig, source):
+              if not re.fullmatch(r'[0-9a-fA-F-]{36}', task):
+                  raise SystemExit('Invalid task ID')
+          key = os.environ['MESHY_API_KEY']
+          if not key:
+              raise SystemExit('Set repository secret MESHY_API_KEY')
+          def task(kind, ident):
+              req = urllib.request.Request('https://api.meshy.ai/openapi/v1/'+kind+'/'+ident, headers={'Authorization':'Bearer '+key})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r: data=json.load(r)
+              except Exception:
+                  raise SystemExit('Meshy task lookup failed: '+kind) from None
+              if data.get('status') != 'SUCCEEDED':
+                  raise SystemExit('Meshy task not succeeded')
+              return data
+          r=task('rigging',rig)
+          # Image-to-3D uses the v1 endpoint.
+          s=task('image-to-3d',source)
+          glb=(r.get('result') or {}).get('rigged_character_glb_url') or (r.get('model_urls') or {}).get('glb')
+          png=s.get('image_url') or s.get('source_image_url')
+          def fetch(url, limit):
+              if not isinstance(url,str) or not url.startswith('https://'):
+                  raise SystemExit('Asset URL unavailable')
+              try:
+                  with urllib.request.urlopen(url,timeout=120) as response: b=response.read(limit+1)
+              except Exception:
+                  raise SystemExit('Asset download failed') from None
+              if len(b)>limit: raise SystemExit('Asset exceeds size limit')
+              return b
+          model=fetch(glb,95*1024*1024)
+          if len(model)<20 or model[:4]!=b'glTF' or struct.unpack_from('<I',model,8)[0]!=len(model):
+              raise SystemExit('Invalid GLB')
+          img=fetch(png,20*1024*1024)
+          if not img.startswith(b'\x89PNG\r\n\x1a\n'):
+              raise SystemExit('Source image is not PNG')
+          p=pathlib.Path('assets/characters')/job/('star-'+star)
+          p.mkdir(parents=True,exist_ok=True)
+          (p/'model.glb').write_bytes(model)
+          (p/'a-pose.png').write_bytes(img)
+          (p/'provenance.json').write_text(json.dumps({'rig_task':rig,'source_task':source},indent=2)+'\n')
+          PY
+      - name: Commit verified assets
+        env:
+          JOB: ${{ inputs.job }}
+          STAR: ${{ inputs.star }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "assets/characters/$JOB/star-$STAR"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Import approved $JOB star-$STAR assets"
+          git push
