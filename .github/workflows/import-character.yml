@@ -34,7 +34,7 @@ jobs:
           SOURCE_TASK: ${{ inputs.source_task }}
         run: |
           python3 - <<'PY'
-          import os, re, json, urllib.request, pathlib, struct
+          import os, re, json, urllib.request, pathlib
           job, star, source = (os.environ[k] for k in ('JOB','STAR','SOURCE_TASK'))
           if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', job) or star not in ('1','2','3'):
               raise SystemExit('Invalid asset path')
@@ -56,20 +56,6 @@ jobs:
           # Image-to-3D uses the v1 endpoint.
           s=task('image-to-3d',source)
           png=s.get('source_image_url') or s.get('image_url')
-          def find_url(obj, suffix):
-              if isinstance(obj, str):
-                  return obj if obj.startswith('https://') and obj.split('?')[0].lower().endswith(suffix) else None
-              if isinstance(obj, dict):
-                  for k,v in obj.items():
-                      if any(x in k.lower() for x in ('walking','running','animation')): continue
-                      found=find_url(v,suffix)
-                      if found: return found
-              if isinstance(obj,list):
-                  for v in obj:
-                      found=find_url(v,suffix)
-                      if found: return found
-              return None
-          glb=glb or find_url(r.get('result'),'.glb')
           if not png: raise SystemExit('Missing source image URL; source fields: '+', '.join(sorted(s.keys())))
           def fetch(url, limit):
               if not isinstance(url,str) or not url.startswith('https://'):
