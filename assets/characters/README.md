@@ -1,3 +1,3 @@
 # DNF Tactics character assets
 
-Use `<job-slug>/concept.png` for the approved concept sheet and `<job-slug>/star-1/a-pose.png`, `<job-slug>/star-1/model.glb` (likewise star-2 and star-3). Store only approved source images and final rigged GLBs. Keep asset upload status separate from modeling and rigging status. Meshy task IDs are provenance, not permanent asset URLs. Do not mark an asset uploaded until its binary is committed and verified. Existing models require backfill and verification.
+Store approved concept sheets as `<job-slug>/concept.png` and approved A-pose images as `<job-slug>/star-1/a-pose.png` (likewise star-2 and star-3). GLB files remain in Meshy; do not commit them for now. Track modeling, rigging and verified image upload separately. Existing images require backfill. The image import workflow retrieves the original Meshy source image; concept sheets require a separate transfer.
